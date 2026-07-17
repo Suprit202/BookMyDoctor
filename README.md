@@ -89,3 +89,6 @@ https://www.bookmydoctor.com/Admin/Initialize
 * **Admin Dashboard:(Pending)** Manage doctors, view hospital mappings, and monitor system-wide appointment statistics.
 * **Doctor Dashboard:** Manage daily availability, approve/cancel appointments, Summary of booking month/year wise, PDF viwe facility and request leave.
 * **Patient Portal:** Browse doctors by specialization/hospital/departmernt/name, view real-time slot availability, book appointments, appointment slip, check you own appoinrments via appointment code/registered email.
+
+## Live link 🔗
+**Check out my portfolio:** [View my other projects here](http://bookmyappointment.runasp.net/)
