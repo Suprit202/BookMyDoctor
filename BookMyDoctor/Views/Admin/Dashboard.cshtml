@@ -1,0 +1,115 @@
+﻿@model BookMyDoctor.Service.DTO.PagedResultDTO<BookMyDoctor.Service.DTO.DashboardAppointmentDTO>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+        <h1 class="text-2xl font-bold text-slate-800">System Appointments</h1>
+
+        <form method="get" asp-action="Dashboard" class="flex flex-wrap items-center gap-3">
+            <select name="pageSize" onchange="this.form.submit()"
+                    class="bg-white border border-slate-300 text-slate-700 py-2 px-3 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="5" selected="@(Model.PageSize == 5)">5 per page</option>
+                <option value="10" selected="@(Model.PageSize == 10)">10 per page</option>
+                <option value="25" selected="@(Model.PageSize == 25)">25 per page</option>
+                <option value="50" selected="@(Model.PageSize == 50)">50 per page</option>
+            </select>
+
+            <select name="statusFilter" onchange="this.form.submit()"
+                    class="bg-white border border-slate-300 text-slate-700 py-2 px-3 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="">All Statuses</option>
+                <option value="Open" selected="@(ViewBag.CurrentStatus == "Open")">Open</option>
+                <option value="Closed" selected="@(ViewBag.CurrentStatus == "Closed")">Closed</option>
+                <option value="Cancelled" selected="@(ViewBag.CurrentStatus == "Cancelled")">Cancelled</option>
+            </select>
+
+            <input type="date" name="dateFilter" value="@ViewBag.CurrentDate" onchange="this.form.submit()"
+                   class="bg-white border border-slate-300 text-slate-700 py-2 px-3 rounded-lg outline-none focus:ring-2 focus:ring-brand-500 text-sm" />
+
+            <div class="relative">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="searchTerm" value="@ViewBag.SearchTerm"
+                       placeholder="Search patient or code..."
+                       class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none w-64" />
+            </div>
+
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg transition-colors">
+                Filter
+            </button>
+
+            @if (!string.IsNullOrEmpty(ViewBag.SearchTerm) || !string.IsNullOrEmpty(ViewBag.CurrentDate))
+            {
+                <a asp-action="Dashboard" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">Clear</a>
+            }
+        </form>
+    </div>
+
+    <div class="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl overflow-hidden">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                    <th class="px-6 py-4 font-semibold text-slate-700">Code</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700">Patient</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700">Doctor</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700">Date</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var item in Model.Items)
+                {
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-mono text-brand-600 font-medium">@item.AppointmentCode</td>
+                        <td class="px-6 py-4 text-slate-600">@item.PatientName</td>
+                        <td class="px-6 py-4 text-slate-600">@item.DoctorName</td>
+                        <td class="px-6 py-4 text-slate-600">@item.AppointmentDate.ToShortDateString()</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium @(item.Status == "Open" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600")">
+                                @item.Status
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+            <div class="hidden sm:block">
+                <p class="text-sm text-slate-500">
+                    Showing <span class="font-medium text-slate-700">@(((Model.PageNumber - 1) * Model.PageSize) + 1)</span>
+                    to <span class="font-medium text-slate-700">@(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItems))</span>
+                    of <span class="font-medium text-slate-700">@Model.TotalItems</span> results
+                </p>
+            </div>
+
+            <nav class="flex items-center gap-1">
+                @if (Model.PageNumber > 1)
+                {
+                    <a asp-action="Dashboard" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-searchTerm="@ViewBag.SearchTerm" asp-route-statusFilter="@ViewBag.CurrentStatus" asp-route-pageSize="@Model.PageSize"
+                       class="p-2 text-slate-500 hover:bg-white border border-transparent hover:border-slate-200 rounded-lg">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.PageNumber)
+                    {
+                        <span class="px-4 py-2 bg-brand-600 text-white rounded-lg font-bold shadow-sm shadow-brand-200">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-action="Dashboard" asp-route-pageNumber="@i" asp-route-searchTerm="@ViewBag.SearchTerm" asp-route-statusFilter="@ViewBag.CurrentStatus" asp-route-pageSize="@Model.PageSize"
+                           class="px-4 py-2 text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 rounded-lg transition-all">@i</a>
+                    }
+                }
+
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <a asp-action="Dashboard" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-searchTerm="@ViewBag.SearchTerm" asp-route-statusFilter="@ViewBag.CurrentStatus" asp-route-pageSize="@Model.PageSize"
+                       class="p-2 text-slate-500 hover:bg-white border border-transparent hover:border-slate-200 rounded-lg">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+            </nav>
+        </div>
+    </div>
+</div>

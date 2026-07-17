@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BookMyDoctor.Repository/BookMyDoctor.Repository.csproj" />
+  <Project Path="BookMyDoctor.Service/BookMyDoctor.Service.csproj" />
+  <Project Path="BookMyDoctor.Utility/BookMyDoctor.Utility.csproj" />
+  <Project Path="BookMyDoctor/BookMyDoctor.csproj" />
+</Solution>

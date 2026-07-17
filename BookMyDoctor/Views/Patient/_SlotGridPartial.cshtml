@@ -1,0 +1,56 @@
+﻿@model BookMyDoctor.Models.DoctorBookingViewModel
+
+<h3 class="text-lg font-semibold text-slate-900 mb-4">
+    Available Slots for @Model.SelectedDate.ToString("dddd, MMM dd")
+</h3>
+
+@if (Model.IsOnLeave)
+{
+    <div class="text-center py-7 px-3 bg-amber-50 rounded-xl border border-amber-200 border-dashed">
+        <div class="bg-amber-100 text-amber-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="bi bi-calendar2-x text-2xl"></i>
+        </div>
+        <h4 class="text-lg font-bold text-amber-800 mb-1">Doctor on Leave</h4>
+        <p class="text-amber-700">@Model.Doctor.DoctorName is on leave on this date. Please select another day from the calendar.</p>
+    </div>
+}
+else if (Model.AvailableSlots.Any())
+{
+    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 mt-6">
+        @foreach (var slot in Model.AvailableSlots)
+        {
+            if (slot.IsBooked)
+            {
+                <div class="bg-red-100 border border-slate-200 text-slate-400 rounded-xl py-3 px-3 text-center cursor-not-allowed opacity-100 flex flex-col items-center justify-center transition-all select-none" title="This slot is already booked">
+                    <span class="font-medium line-through decoration-slate-300">@slot.Time</span>
+                    <span class="text-[10px] uppercase tracking-wider mt-0.5 font-semibold text-slate-400">Booked</span>
+                </div>
+            }
+            else if (slot.IsPast)
+            {
+                <div class="bg-slate-50 border border-slate-200 text-slate-400 rounded-xl py-3 px-3 text-center cursor-not-allowed opacity-50 flex flex-col items-center justify-center transition-all select-none" title="This time has already passed">
+                    <span class="font-medium">@slot.Time</span>
+                    <span class="text-[10px] uppercase tracking-wider mt-0.5 font-semibold text-slate-400">Passed</span>
+                </div>
+            }
+            else
+            {
+                <a asp-action="PatientDetails"
+                   asp-route-doctorId="@Model.Doctor.Id"
+                   asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                   asp-route-time="@slot.Time"
+                   class="bg-white border border-brand-200 text-brand-700 hover:bg-brand-50 hover:border-brand-300 rounded-xl py-3 px-3 flex flex-col items-center justify-center transition-all shadow-sm hover:shadow font-medium cursor-pointer">
+                    @slot.Time
+                    <span class="text-[10px] uppercase tracking-wider mt-0.5 font-semibold text-brand-500">Available</span>
+                </a>
+            }
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-8 bg-slate-50 rounded-xl border border-slate-200 border-dashed">
+        <i class="bi bi-calendar-x text-3xl text-slate-400 mb-2 block"></i>
+        <p class="text-slate-600">No available slots for this date. Please try another day.</p>
+    </div>
+}

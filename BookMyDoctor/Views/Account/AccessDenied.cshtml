@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-red-100 overflow-hidden text-center p-8">
+
+        <div class="mx-auto bg-red-100 text-red-600 w-16 h-16 rounded-full flex items-center justify-center mb-6">
+            <i class="bi bi-exclamation-triangle-fill text-3xl"></i>
+        </div>
+
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Access Denied</h2>
+        <p class="text-slate-500 mb-8">You do not have the required permissions to view this page. If you believe this is an error, please contact the administrator.</p>
+
+        <a asp-controller="Home" asp-action="Index" class="inline-flex justify-center items-center gap-2 py-2.5 px-4 border border-slate-300 rounded-lg shadow-sm text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+            <i class="bi bi-house-door"></i> Return to Homepage
+        </a>
+    </div>
+</div>

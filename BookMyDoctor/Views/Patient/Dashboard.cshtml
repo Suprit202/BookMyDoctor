@@ -1,0 +1,170 @@
+﻿@model BookMyDoctor.Models.PatientDashboardViewModel
+
+@{
+    ViewData["Title"] = "Find My Appointment";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg flex items-center shadow-sm">
+            <i class="bi bi-check-circle-fill mr-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg flex items-center shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill mr-2"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-brand-600 transition-colors mb-5 group">
+        <i class="bi bi-arrow-left text-lg transform group-hover:-translate-x-1 transition-transform"></i>
+        Back to Home
+    </a>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8 flex flex-col md:flex-row items-center justify-between">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
+                Patient Dashboard
+            </h1>
+            <p class="text-slate-500">Manage your upcoming visits and history.</p>
+        </div>
+
+        <div class="mt-4 md:mt-0 flex items-center gap-4">
+            <div class="relative group inline-block z-20">
+                <button class="p-2 rounded-full hover:bg-slate-100 text-slate-600 transition-colors focus:outline-none">
+                    <i class="bi bi-three-dots-vertical text-xl"></i>
+                </button>
+
+                <div class="absolute right-0 mt-1 w-52 bg-white rounded-xl shadow-lg border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right scale-95 group-hover:scale-100">
+                    <div class="p-2 space-y-1">
+                        <a asp-controller="Patient" asp-action="Index" class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg transition-colors font-medium">
+                            <i class="bi bi-calendar-plus text-brand-500"></i> Book New Slot
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-green-50 hover:text-green-700 rounded-lg transition-colors font-medium">
+                            <i class="bi bi-house text-green-500"></i> Return Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
+        <form asp-action="Dashboard" method="get" class="flex flex-col md:flex-row gap-4">
+            <div class="flex-1">
+                <label for="searchQuery" class="block text-sm font-medium text-slate-700 mb-1">Find Your Appointment</label>
+                <input type="text" id="searchQuery" name="searchQuery" value="@Model.SearchQuery"
+                       placeholder="Enter your Email Address or Booking ID (e.g. BMD-2026...)"
+                       class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none" required />
+            </div>
+            <div class="md:self-end">
+                <button type="submit" class="w-full md:w-auto px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors">
+                    <i class="bi bi-search mr-2"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.HasSearched)
+    {
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-12 text-center">
+            <i class="bi bi-search text-5xl text-slate-300 mb-4 block"></i>
+            <h3 class="text-lg font-medium text-slate-700">Enter your details above</h3>
+            <p class="text-slate-500 mt-1 max-w-md mx-auto">Use the email address you provided during booking, or your exact Booking ID to view your schedule.</p>
+        </div>
+    }
+    else if (!Model.HasAnyAppointments)
+    {
+        <div class="bg-amber-50 rounded-2xl border border-amber-200 p-8 text-center mb-12">
+            <i class="bi bi-clipboard-x text-4xl text-amber-400 mb-3 block"></i>
+            <h3 class="text-amber-800 font-medium">No appointments found</h3>
+            <p class="text-amber-600 text-sm mt-1">We couldn't find any records matching "@Model.SearchQuery". Please try again...</p>
+        </div>
+    }
+    else
+    {
+        <h2 class="text-xl font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Upcoming Visits</h2>
+
+        @if (Model.UpcomingAppointments.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                @foreach (var appt in Model.UpcomingAppointments)
+                {
+                    <div class="bg-white rounded-2xl shadow-sm border border-brand-100 p-6 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-brand-500"></div>
+
+                        <div class="mb-4 flex justify-between items-start">
+                            <div>
+                                <span class="inline-block px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-md mb-2">@appt.AppointmentCode</span>
+                                <h3 class="font-bold text-slate-900 text-lg">@appt.DoctorName</h3>
+                            </div>
+                            <span class="px-2 ms-2 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">Confirmed</span>
+                        </div>
+
+                        <div class="space-y-2 text-sm text-slate-600 mb-6">
+                            <p><i class="bi bi-calendar-event text-brand-500 mr-2"></i> @appt.AppointmentDate.ToString("dddd, MMM dd, yyyy")</p>
+                            <p><i class="bi bi-clock text-brand-500 mr-2"></i> @appt.AppointmentTime</p>
+                            <p><i class="bi bi-person text-brand-500 mr-2"></i> @appt.PatientName</p>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <a asp-action="DownloadSlip" asp-route-code="@appt.AppointmentCode" class="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 text-center py-2 rounded-lg font-medium border border-slate-200 transition-colors text-sm">
+                                Slip
+                            </a>
+
+                            <form asp-action="CancelAppointment" method="post" class="flex-1" onsubmit="return confirm('Are you sure you want to cancel this appointment? This cannot be undone.');">
+                                <input type="hidden" name="appointmentId" value="@appt.AppointmentId" />
+                                <input type="hidden" name="searchQuery" value="@Model.SearchQuery" />
+
+                                <button type="submit" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-center py-2 rounded-lg font-medium border border-rose-200 transition-colors text-sm">
+                                    Cancel
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 text-center mb-12">
+                <p class="text-slate-500 text-sm">No upcoming appointments. You are all caught up!</p>
+            </div>
+        }
+
+        <h2 class="text-xl font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Completed History</h2>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-12">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-3">Date</th>
+                        <th class="px-6 py-3">Patient</th>
+                        <th class="px-6 py-3">Doctor</th>
+                        <th class="px-6 py-3 text-right">Receipt</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @if (!Model.PastAppointments.Any())
+                    {
+                        <tr><td colspan="4" class="px-6 py-4 text-center text-slate-400">No past appointments found.</td></tr>
+                    }
+                    @foreach (var appt in Model.PastAppointments)
+                    {
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4">@appt.AppointmentDate.ToString("MMM dd, yyyy")</td>
+                            <td class="px-6 py-4">@appt.PatientName</td>
+                            <td class="px-6 py-4 font-medium text-slate-900">@appt.DoctorName</td>
+                            <td class="px-6 py-4 text-right">
+                                <a asp-action="DownloadSlip" asp-route-code="@appt.AppointmentCode" class="text-brand-600 hover:text-brand-800 font-medium">Download</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

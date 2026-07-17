@@ -1,0 +1,71 @@
+﻿@model BookMyDoctor.Models.DoctorBookingViewModel
+@{
+    ViewData["Title"] = "Select a Time Slot";
+}
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+
+        <div class="bg-slate-50 p-6 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-brand-100 text-brand-600 w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold">
+                    @Model.Doctor.DoctorName.Substring(0, 1)
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">@Model.Doctor.DoctorName</h2>
+                    <p class="text-brand-600 font-medium">@Model.Doctor.AppointmentSlotTime Min Consultation</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 md:p-8">
+
+            <div class="mb-8 bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center gap-4">
+                <input type="hidden" id="doctorId" value="@Model.Doctor.Id" />
+                <div class="flex-grow">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Select Date</label>
+
+                    <input type="date" id="datePicker" value="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           onchange="fetchSlots()"
+                           class="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none cursor-pointer" />
+                </div>
+            </div>
+
+            <div id="slotGridContainer" class="min-h-[200px]">
+                <partial name="_SlotGridPartial" model="Model" />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function fetchSlots() {
+            const doctorId = document.getElementById('doctorId').value;
+            const selectedDate = document.getElementById('datePicker').value;
+            const container = document.getElementById('slotGridContainer');
+
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-12 text-slate-400">
+                    <i class="bi bi-arrow-repeat animate-spin text-4xl mb-3 text-brand-500"></i>
+                    <p class="font-medium">Calculating available slots...</p>
+                </div>`;
+
+            try {
+                const response = await fetch(`/Patient/GetSlotGrid?doctorId=${doctorId}&date=${selectedDate}`);
+
+                if (response.ok) {
+                    const html = await response.text();
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="text-center text-red-500 py-8 font-medium">Failed to load slots. Please refresh and try again.</div>';
+                }
+            } catch (error) {
+                console.error('Error fetching slots:', error);
+                container.innerHTML = '<div class="text-center text-red-500 py-8 font-medium">Network error occurred.</div>';
+            }
+        }
+    </script>
+}

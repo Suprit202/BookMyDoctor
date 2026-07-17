@@ -1,0 +1,133 @@
+﻿@model BookMyDoctor.Models.ManageLeaveViewModel
+@{
+    ViewData["Title"] = "Manage Schedule & Leave";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a asp-controller="DoctorDashboard" asp-action="Index" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-brand-600 transition-colors mb-5 group ms-3">
+        <i class="bi bi-arrow-left text-lg transform group-hover:-translate-x-1 transition-transform"></i>
+        Back to Dashboard
+    </a>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8">
+        <div class="flex items-center gap-3 mb-1">
+            <div class="bg-amber-100 text-amber-600 w-10 h-10 rounded-lg flex items-center justify-center text-lg">
+                <i class="bi bi-calendar2-x-fill"></i>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">Manage Schedule</h1>
+        </div>
+        <p class="text-slate-500 mt-2">Block out days you are unavailable. Existing appointments will be automatically cancelled.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg shadow-sm">
+            <div class="flex items-center">
+                <i class="bi bi-check-circle-fill text-green-500 mr-3 text-lg"></i>
+                <p class="text-green-800 font-medium">@TempData["SuccessMessage"]</p>
+            </div>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm">
+            <div class="flex items-center">
+                <i class="bi bi-exclamation-triangle-fill text-red-500 mr-3 text-lg"></i>
+                <p class="text-red-800 font-medium">@TempData["ErrorMessage"]</p>
+            </div>
+        </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="bi bi-calendar-minus text-brand-600"></i> Mark Unavailable
+                </h2>
+                
+                <form asp-action="AddLeave" method="post">
+                    <div class="mb-5">
+                        <label asp-for="NewLeaveDate" class="block text-sm font-medium text-slate-700 mb-1">Select Date</label>
+                        <input type="date" asp-for="NewLeaveDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" 
+                               class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-slate-700" />
+                        <span asp-validation-for="NewLeaveDate" class="text-xs text-red-500 mt-1 block"></span>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-5">
+                        <p class="text-xs text-amber-800 leading-relaxed">
+                            <i class="bi bi-info-circle-fill mr-1"></i> 
+                            <strong>Warning:</strong> Marking a day as leave will automatically cancel any active patient appointments scheduled for that date.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+                        Confirm Leave
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-200 bg-slate-50">
+                    <h2 class="text-lg font-bold text-slate-800">Your Upcoming Leave</h2>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-600">
+                        <thead class="bg-white text-slate-500 font-medium border-b border-slate-200">
+                            <tr>
+                                <th class="px-6 py-3">Date</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @if (Model.UpcomingLeaves.Any())
+                            {
+                                foreach (var leave in Model.UpcomingLeaves)
+                                {
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="px-6 py-4 font-medium text-slate-900">
+                                            <i class="bi bi-calendar-event mr-2 text-slate-400"></i>
+                                            @leave.LeaveDate.ToString("dddd, MMM dd, yyyy")
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+                                                On Leave
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <form asp-action="RemoveLeave" method="post" class="m-0 inline-block">
+                                                <input type="hidden" name="leaveId" value="@leave.Id" />
+                                                <button type="submit" class="text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-md transition-colors text-xs font-medium border border-transparent hover:border-red-200"
+                                                        onclick="return confirm('Are you sure you want to revoke this leave? You will become available for bookings on this date.');">
+                                                    Revoke
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="px-6 py-10 text-center text-slate-500">
+                                        <i class="bi bi-calendar2-check text-3xl block mb-2 text-slate-300"></i>
+                                        You have no upcoming leave scheduled.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

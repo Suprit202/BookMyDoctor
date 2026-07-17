@@ -1,0 +1,135 @@
+﻿@model IEnumerable<BookMyDoctor.Models.DoctorCardViewModel>
+@{
+    ViewData["Title"] = "Find a Doctor";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <div class="text-center mb-10">
+        <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Book Your Appointment</h1>
+        <p class="text-lg text-slate-500 max-w-2xl mx-auto">Select from our roster of highly qualified medical professionals to schedule your visit.</p>
+    </div>
+
+    <a asp-controller="Patient" asp-action="Dashboard" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-red-600 transition-colors mb-5 group">
+        <i class="bi bi-arrow-left text-lg transform group-hover:-translate-x-1 transition-transform"></i>
+        Already have booking?
+    </a>
+
+    <form method="get" asp-action="Index" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-10">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Hospital / Clinic</label>
+                <select name="hospitalId" class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none cursor-pointer bg-white">
+                    <option value="">All Hospitals</option>
+                    @if (ViewBag.Hospitals != null)
+                    {
+                        foreach (var hosp in ViewBag.Hospitals)
+                        {
+                            <option value="@hosp.Id" selected="@(ViewBag.SelectedHospital == hosp.Id ? "selected" : null)">@hosp.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Department</label>
+                <select name="departmentId" id="deptSelect" class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none cursor-pointer bg-white">
+                    <option value="">All Departments</option>
+                    @if (ViewBag.Departments != null)
+                    {
+                        foreach (var dept in ViewBag.Departments)
+                        {
+                            <option value="@dept.Id" selected="@(ViewBag.SelectedDepartment == dept.Id ? "selected" : null)">@dept.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Specialization</label>
+                <select name="specializationId" id="specSelect" class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none cursor-pointer bg-white">
+                    <option value="">All Specializations</option>
+                    @if (ViewBag.Specializations != null)
+                    {
+                        foreach (var spec in ViewBag.Specializations)
+                        {
+                            <option value="@spec.Id" selected="@(ViewBag.SelectedSpecialization == spec.Id ? "selected" : null)">
+                                @spec.Name
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="w-full bg-slate-800 text-white font-medium py-2.5 rounded-lg hover:bg-slate-700 transition-colors flex justify-center items-center gap-2 shadow-sm">
+                    <i class="bi bi-search"></i> Search Doctors
+                </button>
+            </div>
+
+        </div>
+
+        @if (ViewBag.SelectedHospital != null || ViewBag.SelectedDepartment != null || ViewBag.SelectedSpecialization != null)
+        {
+            <div class="mt-4 text-right">
+                <a asp-action="Index" class="text-sm text-brand-600 hover:text-red-800 font-medium inline-flex items-center">
+                    <i class="bi bi-x-circle mr-1"></i> Clear Filters
+                </a>
+            </div>
+        }
+    </form>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var doctor in Model)
+            {
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-brand-100 text-brand-600 w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold">
+                                @doctor.DoctorName.Substring(0, 1)
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">@doctor.DoctorName</h3>
+                                <p class="text-sm font-medium text-brand-600">
+                                    @(doctor.Departments.Any() ? string.Join(", ", doctor.Departments) : "General Practice")
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 mb-6 text-sm text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <i class="bi bi-clock text-slate-400"></i>
+                                <span>Available: @doctor.DayStartTime - @doctor.DayEndTime</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="bi bi-stopwatch text-slate-400"></i>
+                                <span>Slot Duration: @doctor.AppointmentSlotTime mins</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="bi bi-award text-slate-400"></i>
+                                <span class="truncate" title="@string.Join(", ", doctor.Specializations)">
+                                    Specialty: @(doctor.Specializations.Any() ? string.Join(", ", doctor.Specializations) : "Not Specified")
+                                </span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Patient" asp-action="BookSlot" asp-route-doctorId="@doctor.Id" class="block w-full text-center bg-slate-50 hover:bg-brand-600 text-slate-700 hover:text-white border border-slate-200 hover:border-brand-600 font-medium py-2.5 rounded-lg transition-colors duration-200">
+                            Check Availability
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-span-full text-center py-12 bg-white rounded-xl border border-slate-200">
+                <i class="bi bi-emoji-frown text-4xl text-slate-400 mb-4 block"></i>
+                <h3 class="text-lg font-medium text-slate-900">No doctors found</h3>
+                <p class="text-slate-500 mt-1">Try adjusting your search filters or clear them to see all available doctors.</p>
+            </div>
+        }
+    </div>
+</div>

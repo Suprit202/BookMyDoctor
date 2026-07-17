@@ -1,0 +1,42 @@
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User-specific files
+*.userprefs
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio 
+.vs/
+
+# Mac / macOS specific
+.DS_Store
+
+# Node.js / NPM 
+node_modules/
+npm-debug.log
+
+# Entity Framework Core 
+*.db
+*.db-shm
+*.db-wal
+
+# Exclude the Bootstrap library as requested
+**/wwwroot/lib/bootstrap/

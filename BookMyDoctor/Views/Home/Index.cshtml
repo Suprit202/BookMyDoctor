@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Welcome to BookMyDoctor";
+}
+
+<div class="relative bg-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 text-center">
+
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight mb-6">
+            Your Health, <span class="text-brand-600">Simplified.</span>
+        </h1>
+
+        <p class="mt-4 text-lg md:text-xl text-slate-500 max-w-2xl mx-auto mb-10">
+            Connect with top-rated medical professionals, view real-time availability, and book your appointments instantly. Healthcare has never been this accessible.
+        </p>
+
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <a asp-controller="Patient" asp-action="Index" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium px-8 py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all text-lg flex items-center justify-center gap-2">
+                <i class="bi bi-calendar2-check"></i> Book an appointment
+            </a>
+
+            <a asp-controller="Patient" asp-action="Dashboard" class="w-full sm:w-auto bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium px-8 py-3.5 rounded-xl transition-all text-lg flex items-center justify-center gap-2">
+                <i class="bi bi-person-badge"></i> Search your appointment
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<div class="bg-slate-50 py-20 border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-slate-900">Why choose BookMyDoctor?</h2>
+            <p class="text-slate-500 mt-3">We built this platform to make healthcare seamless for both patients and clinics.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center hover:-translate-y-1 transition-transform duration-300">
+                <div class="bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-2xl mb-5">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Find Specialists</h3>
+                <p class="text-slate-500 leading-relaxed">Easily search for doctors by hospital, department, or specialization to get the exact care you need.</p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center hover:-translate-y-1 transition-transform duration-300">
+                <div class="bg-emerald-100 text-emerald-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-2xl mb-5">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Real-Time Slots</h3>
+                <p class="text-slate-500 leading-relaxed">Say goodbye to waiting on hold. View live doctor schedules and lock in your appointment instantly.</p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center hover:-translate-y-1 transition-transform duration-300">
+                <div class="bg-brand-100 text-brand-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-2xl mb-5">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Manage Easily</h3>
+                <p class="text-slate-500 leading-relaxed">Track your bookings, download PDF receipts, or cancel appointments directly from your dashboard.</p>
+            </div>
+
+        </div>
+    </div>
+</div>

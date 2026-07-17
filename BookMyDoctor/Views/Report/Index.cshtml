@@ -1,0 +1,212 @@
+﻿@model BookMyDoctor.Models.ReportDashboardViewModel
+@{
+    ViewData["Title"] = "Monthly Reports";
+}
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <a asp-controller="DoctorDashboard" asp-action="Index" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-brand-600 transition-colors mb-5 group">
+        <i class="bi bi-arrow-left text-lg transform group-hover:-translate-x-1 transition-transform"></i>
+        Back to Dashboard
+    </a>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Performance Reports</h1>
+            <p class="text-slate-500 mt-1">View your appointment metrics and patient history.</p>
+        </div>
+
+        <form method="get" asp-action="Index" class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 transition-all hover:border-slate-300">
+            <select name="month" onchange="this.form.submit()" class="bg-transparent border-none text-slate-700 font-medium focus:ring-0 cursor-pointer outline-none">
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i" selected="@(Model.SelectedMonth == i)">@Model.Months[i - 1]</option>
+                }
+            </select>
+
+            <div class="w-px h-6 bg-slate-300"></div>
+
+            <select name="year" onchange="this.form.submit()" class="bg-transparent border-none text-slate-700 font-medium focus:ring-0 cursor-pointer outline-none">
+                @for (int i = Model.CurrentYear - 2; i <= Model.CurrentYear + 1; i++)
+                {
+                    <option value="@i" selected="@(Model.SelectedYear == i)">@i</option>
+                }
+            </select>
+        </form>
+    </div>
+
+    <div class="border-b border-slate-200 mb-6 flex justify-between items-end">
+        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+            <button onclick="switchTab('summary')" id="tab-summary"
+                    class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors border-brand-500 text-brand-600">
+                <i class="bi bi-bar-chart-fill mr-2"></i> Appointment Summary
+            </button>
+
+            <button onclick="switchTab('detailed')" id="tab-detailed"
+                    class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                <i class="bi bi-list-ul mr-2"></i> Detailed Patient List
+            </button>
+        </nav>
+
+        <div class="pb-3">
+            <button id="btnExportPdf" onclick="exportPdf()" class="text-sm bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center shadow-sm">
+                <i class="bi bi-file-earmark-pdf mr-2"></i> Export PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="panel-summary" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden block">
+        @if (Model.SummaryReport.Any())
+        {
+            <div class="p-6 border-b border-slate-200 bg-white">
+                <canvas id="performanceChart" height="80"></canvas>
+            </div>
+        }
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4 text-center">Total Appointments</th>
+                        <th class="px-6 py-4 text-center text-green-600">Closed</th>
+                        <th class="px-6 py-4 text-center text-red-600">Cancelled</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @if (Model.SummaryReport.Any())
+                    {
+                        foreach (var row in Model.SummaryReport)
+                        {
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 font-medium text-slate-900 border-r border-slate-200 bg-white">
+                                    @row.Date.ToString("MMM dd, yyyy")
+                                </td>
+                                <td class="px-6 py-4 text-center font-bold text-slate-700">@row.TotalAppointments</td>
+                                <td class="px-6 py-4 text-center font-medium">@row.ClosedCount</td>
+                                <td class="px-6 py-4 text-center font-medium">@row.CancelledCount</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="4" class="px-6 py-12 text-center text-slate-500"><i class="bi bi-inbox text-3xl block mb-2 text-slate-300"></i>No summary data available for this month.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="panel-detailed" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Patient Name</th>
+                        <th class="px-6 py-4">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @if (Model.DetailedReport.Any())
+                    {
+                        var groupedReports = Model.DetailedReport.GroupBy(r => r.Date).ToList();
+
+                        foreach (var group in groupedReports)
+                        {
+                            var rowCount = group.Count();
+                            var isFirstRow = true;
+
+                            foreach (var row in group)
+                            {
+                                <tr class="hover:bg-slate-50 border-t border-slate-200">
+                                    @if (isFirstRow)
+                                    {
+                                        <td rowspan="@rowCount" class="px-6 py-4 font-medium text-slate-900 align-top border-r border-slate-200 bg-white">
+                                            @group.Key.ToString("MMM dd, yyyy")
+                                        </td>
+                                        isFirstRow = false;
+                                    }
+
+                                    <td class="px-6 py-4">@row.PatientName</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium border
+                                                                    @(row.Status == "Closed" ? "bg-green-50 text-green-700 border-green-200" : row.Status == "Cancelled" ? "bg-red-50 text-red-700 border-red-200" : "bg-blue-50 text-blue-700 border-blue-200")">
+                                            @row.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="3" class="px-6 py-12 text-center text-slate-500"><i class="bi bi-inbox text-3xl block mb-2 text-slate-300"></i>No patient records found for this month.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/report-dashboard.js" asp-append-version="true"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    @if (Model.SummaryReport.Any())
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const ctx = document.getElementById('performanceChart').getContext('2d');
+                const labels = [@Html.Raw(string.Join(",", Model.SummaryReport.Select(r => $"'{r.Date.ToString("MMM dd")}'")))];
+                const totalData = [@string.Join(",", Model.SummaryReport.Select(r => r.TotalAppointments))];
+                const closedData = [@string.Join(",", Model.SummaryReport.Select(r => r.ClosedCount))];
+                const cancelledData = [@string.Join(",", Model.SummaryReport.Select(r => r.CancelledCount))];
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Total Appointments',
+                                data: totalData,
+                                backgroundColor: '#94a3b8',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Closed (Success)',
+                                data: closedData,
+                                backgroundColor: '#22c55e',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Cancelled',
+                                data: cancelledData,
+                                backgroundColor: '#ef4444',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: {
+                                display: true,
+                                text: 'Daily Appointment Trends',
+                                font: { size: 16, weight: 'bold' }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    }
+}

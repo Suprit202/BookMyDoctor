@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Booking Failed";
+}
+
+<div class="min-h-[60vh] flex items-center justify-center px-4 py-12">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-100 p-8 text-center">
+
+        <div class="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="bi bi-calendar-x-fill text-4xl text-rose-500"></i>
+        </div>
+
+        <h1 class="text-2xl font-bold text-slate-900 mb-2">Slot Already Taken</h1>
+
+        <p class="text-slate-500 mb-8 leading-relaxed">
+            We're sorry! Another patient just booked this exact time slot while you were filling out the form. Please go back and select a different available time.
+        </p>
+
+        <div class="space-y-3">
+            <a href="@Url.Action("Index", "Patient", new { id = ViewBag.DoctorId })"
+               class="block w-full bg-brand-600 hover:bg-brand-700 text-white font-medium py-3 px-4 rounded-xl transition-colors shadow-sm">
+                View Available Slots
+            </a>
+        </div>
+    </div>
+</div>
