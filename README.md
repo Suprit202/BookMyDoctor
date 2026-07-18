@@ -90,5 +90,16 @@ https://www.bookmydoctor.com/Admin/Initialize
 * **Doctor Dashboard:** Manage daily availability, approve/cancel appointments, Summary of booking month/year wise, PDF viwe facility and request leave.
 * **Patient Portal:** Browse doctors by specialization/hospital/departmernt/name, view real-time slot availability, book appointments, appointment slip, check you own appoinrments via appointment code/registered email.
 
-## Live link 🔗
+## Test Credentials
+
+| Role | Full Name | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **System Admin** | System Admin | `admin@bookmydoctor.com` | `Password@123` |
+| **Doctor** | Dr. John Smith | `smith@bookmydoctor.com` | `Password@123` |
+| **Doctor** | Dr. Sarah Adams | `adams@bookmydoctor.com` | `Password@123` |
+| **Doctor** | Dr. Emily Chen | `chen@bookmydoctor.com` | `Password@123` |
+| **Doctor** | Dr. Michael Brown | `brown@bookmydoctor.com` | `Password@123` |
+| **Doctor** | Dr. Lisa Ray | `ray@bookmydoctor.com` | `Password@123` |
+
+## 🔗Live link 
 **Check out my portfolio:** [View my other projects here](http://bookmyappointment.runasp.net/)
