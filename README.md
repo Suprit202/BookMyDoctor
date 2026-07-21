@@ -102,4 +102,4 @@ https://www.bookmydoctor.com/Admin/Initialize
 | **Doctor** | Dr. Lisa Ray | `ray@bookmydoctor.com` | `Password@123` |
 
 ## 🔗Live link 
-**Click to see live😃:** [View my other projects here](http://bookmyappointment.runasp.net/)
+**Click to see live😃:** [View book an appointment](http://bookmyappointment.runasp.net/)
